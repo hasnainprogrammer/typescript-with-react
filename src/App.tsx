@@ -50,10 +50,21 @@ function App() {
     }
   };
 
+  // Updates an existing todo item by matching its ID.
+  const handleUpdateTodo = function (updatedTodo: Todo) {
+    setTodos((prevTodos) =>
+      prevTodos.map((todo) => (todo.id === updatedTodo.id ? updatedTodo : todo))
+    );
+  };
+
   return (
     <div>
       <AddTodo onAddTodo={handleAddTodo} />
-      <Todos todos={todos} onDeleteTodo={handleDeleteTodo} />
+      <Todos
+        todos={todos}
+        onDeleteTodo={handleDeleteTodo}
+        onUpdateTodo={handleUpdateTodo}
+      />
     </div>
   );
 }
