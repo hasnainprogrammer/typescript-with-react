@@ -1,9 +1,11 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import AddTodo from "./components/AddTodo";
 import Todos from "./components/Todos";
 
 type TodoStatus = "" | "active" | "completed";
 
+// The Todo interface defines the structure of our todo item.
+// In TypeScript, interfaces are excellent for defining public APIs or objects.
 export interface Todo {
   id: string;
   text: string;
@@ -12,7 +14,26 @@ export interface Todo {
 }
 
 function App() {
-  const [todos, setTodos] = useState<Todo[]>([]);
+  // We use a "lazy initializer" function here.
+  // Instead of passing the value directly, passing a function ensures localStorage is read ONLY once when the component mounts.
+  const [todos, setTodos] = useState<Todo[]>(() => {
+    const savedTodos = localStorage.getItem("ts_todos");
+    if (savedTodos) {
+      try {
+        // We cast the parsed JSON as Todo[] using 'as Todo[]' so TypeScript knows its shape.
+        return JSON.parse(savedTodos) as Todo[];
+      } catch (error) {
+        console.error("Failed to parse todos from localStorage", error);
+      }
+    }
+    return [];
+  });
+
+  // Keep localStorage in sync with our state.
+  // The dependency array [todos] ensures this runs every time the todos list changes.
+  useEffect(() => {
+    localStorage.setItem("ts_todos", JSON.stringify(todos));
+  }, [todos]);
 
   const handleAddTodo = function (newTodo: Todo) {
     const isDuplicatedTodo = todos.find((todo) => todo.id === newTodo.id);
