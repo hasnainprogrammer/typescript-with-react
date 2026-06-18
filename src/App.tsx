@@ -4,8 +4,6 @@ import Todos from "./components/Todos";
 
 type TodoStatus = "" | "active" | "completed";
 
-// The Todo interface defines the structure of our todo item.
-// In TypeScript, interfaces are excellent for defining public APIs or objects.
 export interface Todo {
   id: string;
   text: string;
@@ -14,13 +12,10 @@ export interface Todo {
 }
 
 function App() {
-  // We use a "lazy initializer" function here.
-  // Instead of passing the value directly, passing a function ensures localStorage is read ONLY once when the component mounts.
   const [todos, setTodos] = useState<Todo[]>(() => {
     const savedTodos = localStorage.getItem("ts_todos");
     if (savedTodos) {
       try {
-        // We cast the parsed JSON as Todo[] using 'as Todo[]' so TypeScript knows its shape.
         return JSON.parse(savedTodos) as Todo[];
       } catch (error) {
         console.error("Failed to parse todos from localStorage", error);
@@ -29,14 +24,9 @@ function App() {
     return [];
   });
 
-  // Keep localStorage in sync with our state.
-  // The dependency array [todos] ensures this runs every time the todos list changes.
   useEffect(() => {
     localStorage.setItem("ts_todos", JSON.stringify(todos));
   }, [todos]);
-
-  // State for filtering and searching.
-  // Using TypeScript union types restricts our filter to only these three specific string literals.
   const [filter, setFilter] = useState<"all" | "active" | "completed">("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
 
@@ -57,14 +47,12 @@ function App() {
     }
   };
 
-  // Updates an existing todo item by matching its ID.
   const handleUpdateTodo = function (updatedTodo: Todo) {
     setTodos((prevTodos) =>
       prevTodos.map((todo) => (todo.id === updatedTodo.id ? updatedTodo : todo))
     );
   };
 
-  // Clear all completed tasks
   const handleClearCompleted = function () {
     if (confirm("Are you sure you want to clear all completed todos?")) {
       setTodos((prevTodos) =>
@@ -73,28 +61,22 @@ function App() {
     }
   };
 
-  // Computed state - derived values that calculate automatically on each render.
-  // This is a React best practice: avoid putting derived data in state!
   const totalCount = todos.length;
   const completedCount = todos.filter((todo) => todo.status === "completed").length;
   const activeCount = totalCount - completedCount;
   const completionPercentage =
     totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
 
-  // Filter and sort todos before passing to the list component
   const filteredAndSortedTodos = todos
     .filter((todo) => {
-      // 1. Status Filter
       if (filter === "active") return todo.status === "active";
       if (filter === "completed") return todo.status === "completed";
       return true;
     })
     .filter((todo) => {
-      // 2. Search Query Filter (case-insensitive)
       return todo.text.toLowerCase().includes(searchQuery.toLowerCase());
     })
     .sort((a, b) => {
-      // 3. Sorting: Newest tasks first based on creation date
       const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
       const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
       return dateB - dateA;

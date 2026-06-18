@@ -2,15 +2,11 @@ import { v4 as uuidv4 } from "uuid";
 import React, { useState } from "react";
 import { Todo } from "../App";
 
-// AddTodoProps defines the type for the props passed to the AddTodo component.
-// In TypeScript, we type callbacks as functions that accept specific arguments and return void (or another type).
 type AddTodoProps = {
   onAddTodo: (newTodo: Todo) => void;
 };
 
 function AddTodo({ onAddTodo }: AddTodoProps) {
-  // We initialize the todo state. Defaulting the status to "active" is a common UX pattern
-  // so the user can quickly type a task and press enter without having to manually select a status.
   const [todo, setTodo] = useState<Todo>({
     id: "",
     text: "",
@@ -18,19 +14,13 @@ function AddTodo({ onAddTodo }: AddTodoProps) {
     createdAt: new Date().toISOString(),
   });
 
-  // This function handles changes for BOTH input (HTMLInputElement) and select (HTMLSelectElement) fields.
-  // We use a React event type union to cover both event sources.
   const handleChange = function (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
   ) {
     const { id: key, value } = e.target;
     
-    // We update the state dynamically. [key]: value uses JavaScript's dynamic object key assignment,
-    // and TypeScript is smart enough to type-check it based on the Todo interface.
     setTodo((prevTodo) => ({ ...prevTodo, [key]: value }));
   };
-
-  // Handles form submission. We type the event parameter as React.FormEvent.
   const handleSubmit = function (e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
@@ -40,14 +30,12 @@ function AddTodo({ onAddTodo }: AddTodoProps) {
     }
 
     const uniqueId = uuidv4();
-    // We submit a copy of the todo with the generated unique ID and the current timestamp
     onAddTodo({ 
       ...todo, 
       id: uniqueId,
       createdAt: new Date().toISOString()
     });
 
-    // Reset the state to defaults
     setTodo({
       id: "",
       text: "",
